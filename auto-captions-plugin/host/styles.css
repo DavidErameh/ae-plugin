@@ -1,44 +1,365 @@
-/* Basic styles */
+:root {
+  /* =========================================
+     Adobe Native Color System v2.0
+     Source: 03_DESIGN.MD
+     ========================================= */
+
+  /* Backgrounds */
+  --bg-app: #1e1e1e;           /* Main panel background */
+  --bg-panel: #2c2c2c;         /* Section containers */
+  --bg-card: #323232;          /* Preset cards, inputs */
+  --bg-card-hover: #383838;    /* Interactive hover state */
+  --bg-elevated: #252525;      /* Modals, popovers */
+  --bg-header: #1a1a1a;        /* Panel header bar */
+  
+  /* Accents */
+  --accent-blue: #00a4ff;      /* Primary actions */
+  --accent-blue-hover: #0094e6;
+  --accent-blue-active: #0084cc;
+  --accent-blue-glow: rgba(0, 164, 255, 0.3);
+
+  /* Text */
+  --text-primary: #ffffff;
+  --text-secondary: #b0b0b0;
+  --text-tertiary: #808080;
+
+  /* Borders */
+  --border-subtle: #3a3a3a;
+  --border-medium: #4a4a4a;
+  --border-focus: #00a4ff;
+
+  /* Spacing */
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  
+  /* Fonts */
+  --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
 body {
-  background-color: #232323;
-  color: #e2e2e2;
-  font-family: sans-serif;
-  margin: 0;
-    padding: 20px;
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    font-family: var(--font-family);
+    margin: 0;
+    padding: 0;
+    overflow: hidden; /* Prevent scrollbars on main frame */
+    font-size: 14px;
+}
+
+/* =========================================
+   Layout Containers
+   ========================================= */
+
+#app {
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    height: 100vh;
 }
 
-.control-group {
-    margin-bottom: 15px;
+.header {
+    height: 48px;
+    background-color: var(--bg-header);
+    display: flex;
+    align-items: center;
+    padding: 0 var(--space-4);
+    border-bottom: 1px solid var(--border-subtle);
+    justify-content: space-between;
 }
 
-button {
+.header h1 {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0;
+    color: var(--text-primary);
+}
+
+.main-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* =========================================
+   Section: Quick Generate
+   ========================================= */
+
+.quick-generate-section {
+    background-color: var(--bg-panel);
+    padding: var(--space-3);
+    border-radius: 6px;
+    border: 1px solid var(--border-subtle);
+}
+
+.section-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-2);
+    display: block;
+}
+
+/* Native Dropdown Style */
+.native-select {
     width: 100%;
-    padding: 10px;
-    background: #00D4FF;
-    border: none;
-    color: #000;
-    font-weight: bold;
-    cursor: pointer;
-    margin-bottom: 5px;
+    height: 32px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    padding: 0 8px;
+    border-radius: 4px;
+    margin-bottom: var(--space-3);
+    outline: none;
 }
 
-button:disabled {
-    background: #444;
-    color: #888;
+.native-select:focus {
+    border-color: var(--border-focus);
+}
+
+/* Primary Button */
+.btn-primary {
+    width: 100%;
+    height: 36px;
+    background-color: var(--accent-blue);
+    border: none;
+    border-radius: 4px;
+    color: white;
+    font-weight: 600;
+    font-size: 13px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.1s;
+}
+
+.btn-primary:hover {
+    background-color: var(--accent-blue-hover);
+}
+
+.btn-primary:active {
+    background-color: var(--accent-blue-active);
+}
+
+.btn-primary:disabled {
+    background-color: var(--bg-card);
+    color: var(--text-tertiary);
     cursor: default;
 }
 
-.status-text {
-    font-size: 12px;
-    color: #888;
-    margin-top: 4px;
+/* =========================================
+   Section: Preset Grid
+   ========================================= */
+
+.tabs-nav {
+    display: flex;
+    gap: 20px;
+    margin-bottom: var(--space-3);
+    border-bottom: 1px solid var(--border-subtle);
 }
 
-.status-bar {
-    margin-top: 10px;
+.tab-item {
+    padding: 8px 0;
+    color: var(--text-secondary);
+    font-size: 13px;
+    cursor: pointer;
+    position: relative;
+}
+
+.tab-item:hover {
+    color: var(--text-primary);
+}
+
+.tab-item.active {
+    color: var(--accent-blue);
+    font-weight: 500;
+}
+
+.tab-item.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background-color: var(--accent-blue);
+}
+
+.preset-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 12px;
+}
+
+/* =========================================
+   Component: Preset Card
+   ========================================= */
+.preset-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    height: 95px;
+    padding: 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.1s;
+}
+
+.preset-card:hover {
+    background-color: var(--bg-card-hover);
+    border-color: var(--border-medium);
+}
+
+.preset-card.selected {
+    border: 2px solid var(--accent-blue);
+    box-shadow: var(--glow-selection);
+}
+
+.preset-preview {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+}
+
+.preset-label {
+    font-size: 11px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+
+/* --- Animation System Styles --- */
+
+.animation-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: var(--space-3);
+    padding: var(--space-3);
+}
+
+.animation-card {
+    width: 120px;
+    height: 100px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.animation-card:hover {
+    background-color: var(--bg-card-hover);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+}
+
+.animation-card.selected {
+    border: 2px solid var(--accent-blue);
+    background-color: var(--bg-card-hover);
+    box-shadow: 0 0 8px rgba(0, 164, 255, 0.3);
+}
+
+.anim-preview {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+
+.anim-label {
+    font-size: 11px;
+    color: var(--text-secondary);
+    position: absolute;
+    bottom: 8px;
+}
+
+/* Timing Controls */
+.timing-section {
+    padding: var(--space-4);
+    background-color: var(--bg-panel);
+    border-top: 1px solid var(--border-medium);
+    margin-top: auto; /* Push to bottom if flex container */
+    margin-bottom: 80px; /* Space for Apply button area */
+}
+
+.timing-header {
+    font-size: 11px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    margin-bottom: var(--space-2);
+    display: flex;
+    justify-content: space-between;
+}
+
+.scrubber-track {
+    height: 6px;
+    background-color: var(--timeline-bg, #2a2a2a);
+    border-radius: 3px;
+    position: relative;
+    margin: 16px 0;
+}
+
+.scrubber-fill {
+    height: 100%;
+    background-color: var(--accent-blue);
+    border-radius: 3px;
+    position: absolute;
+    left: 20%;
+    width: 60%; /* Default 60% duration */
+}
+
+.scrubber-handle {
+    width: 12px;
+    height: 12px;
+    background-color: #fff;
+    border-radius: 50%;
+    position: absolute;
+    top: -3px;
+    cursor: ew-resize;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+}
+
+.scrubber-handle.start { left: 20%; transform: translateX(-50%); }
+.scrubber-handle.end { left: 80%; transform: translateX(-50%); }
+
+.speed-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.speed-label {
     font-size: 12px;
-    color: #ccc;
+    color: var(--text-secondary);
+    min-width: 60px;
+}
+
+.speed-slider {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 4px;
+    background: var(--bg-input);
+    border-radius: 2px;
+}
+
+.speed-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent-blue);
+    cursor: pointer;
 }

@@ -1,117 +1,565 @@
-# 📄 03_DESIGN.md - Premium UI/UX Specifications for Auto Captions
+# Auto Captions - Adobe After Effects Design System v2.0
 
-**Version:** 2.0  
-**Status:** Approved for Development  
-**Aesthetic:** Obsidian & Liquid Glass (2026 Premium)
+## 🎨 Design Philosophy
 
-> **🔗 This document provides the visual strategy. Detailed specs are in [AUTO_CAPTIONS_CORE_FEATURES/UI_UX_SPECS/](./AUTO_CAPTIONS_CORE_FEATURES/UI_UX_SPECS/)**
+### Core Principles
 
----
-
-## 1. Design Vision: "The WOW Factor"
-
-Auto Captions isn't just a utility; it's a **premium creative environment**. The UI must feel like a natural, high-end extension of After Effects, rivaling professional tools like CapCut or Premiere's Essential Graphics with superior smoothness.
-
-### 1.1 Aesthetic Pillars
-
-| Pillar                 | Description                                                                      | Visual Target                    |
-| ---------------------- | -------------------------------------------------------------------------------- | -------------------------------- |
-| **Obsidian Dark**      | Deep layers of #18181b and #1e1e1e with subtle inner glows.                      | Native AE/PP feel but cleaner.   |
-| **Liquid Glass**       | 40% opacity backgrounds with 12px backdrop-blur for modals and overlays.         | Premium, modern "Glassmorphism". |
-| **Vibrant Accents**    | Use of **Electric Cyan** (#00d4ff) and **Vivid Pink** (#ff006e) for interaction. | High energy, creative vibe.      |
-| **Micro-Interactions** | 0.2s spring eases on all hovers; lift effects on cards.                          | "Aliveness" and responsiveness.  |
+1. **Native Integration**: Indistinguishable from AE's built-in panels
+2. **Visual First**: Show, don't describe - every preset is previewed
+3. **Speed Above All**: No action requires more than 3 clicks
+4. **Progressive Disclosure**: Simple by default, powerful when needed
 
 ---
 
-## 2. Component Blueprint
+## 🎯 Color System (Adobe After Effects Native)
 
-### 2.1 Preset Cards (The Visual Library)
+### Background Hierarchy
 
-Cards use a simplified "Obsidian Card" pattern to minimize clutter while maximizing preview clarity.
+```css
+:root {
+  /* Primary Surfaces */
+  --bg-app: #1e1e1e; /* Main panel background */
+  --bg-panel: #2c2c2c; /* Section containers */
+  --bg-card: #323232; /* Preset cards, inputs */
+  --bg-card-hover: #383838; /* Interactive hover state */
+  --bg-elevated: #252525; /* Modals, popovers */
 
-- **Base State**: #2c2c2e background, 1px #3f3f46 border.
-- **Hover State**: `transform: translateY(-4px)`, shadow `0 10px 15px -3px rgba(0,0,0,0.4)`.
-- **Selected State**: 2px border of `--accent-cyan`, subtle outer glow.
+  /* Specialized Surfaces */
+  --bg-header: #1a1a1a; /* Panel header bar */
+  --bg-input: #222222; /* Text inputs, dropdowns */
+  --bg-timeline: #2a2a2a; /* Timeline scrubber track */
+}
+```
+
+### Text Colors
+
+```css
+:root {
+  --text-primary: #ffffff; /* Headers, labels, body */
+  --text-secondary: #b0b0b0; /* Descriptions, metadata */
+  --text-tertiary: #808080; /* Disabled, placeholder */
+  --text-hint: #666666; /* Subtle hints */
+}
+```
+
+### Accent & Semantic Colors
+
+```css
+:root {
+  /* Adobe Brand */
+  --accent-blue: #00a4ff; /* Primary actions, selection */
+  --accent-blue-hover: #0094e6;
+  --accent-blue-active: #0084cc;
+  --accent-blue-glow: rgba(0, 164, 255, 0.3);
+
+  /* Semantic Colors */
+  --success: #66bb6a; /* Success states */
+  --warning: #ffa726; /* Warnings, cautions */
+  --error: #ef5350; /* Errors, destructive */
+  --info: #42a5f5; /* Info messages */
+
+  /* Borders & Dividers */
+  --border-subtle: #3a3a3a; /* Default borders */
+  --border-medium: #4a4a4a; /* Emphasized borders */
+  --border-focus: #00a4ff; /* Focused inputs */
+  --border-selected: 2px solid #00a4ff;
+}
+```
+
+### Shadows & Effects
+
+```css
+:root {
+  /* Elevation Shadows */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.7);
+
+  /* Selection Glow */
+  --glow-selection: 0 0 8px var(--accent-blue-glow);
+}
+```
+
+---
+
+## 📐 Layout System
+
+### Spacing Scale (8px Grid)
+
+```css
+:root {
+  --space-1: 4px; /* Tight spacing within components */
+  --space-2: 8px; /* Default gap between elements */
+  --space-3: 12px; /* Section padding, card padding */
+  --space-4: 16px; /* Major section spacing */
+  --space-5: 24px; /* Panel-level margins */
+  --space-6: 32px; /* Large spacing (rare) */
+}
+```
+
+### Component Dimensions
+
+```css
+:root {
+  /* Panel Layout */
+  --panel-min-width: 280px;
+  --panel-max-width: 600px;
+  --panel-padding: 16px;
+  --header-height: 48px;
+
+  /* Preset Cards */
+  --card-width: 110px;
+  --card-height: 95px;
+  --card-gap: 12px;
+  --card-border-radius: 6px;
+
+  /* Animation Cards */
+  --anim-card-width: 120px;
+  --anim-card-height: 100px;
+
+  /* Controls */
+  --input-height: 32px;
+  --button-height: 36px;
+  --button-height-lg: 40px;
+  --slider-height: 4px;
+  --slider-thumb: 14px;
+
+  /* Timeline */
+  --timeline-height: 48px;
+  --timeline-track-height: 6px;
+  --timeline-handle-size: 16px;
+}
+```
+
+---
+
+## 🔤 Typography
+
+### Font Stack
+
+```css
+:root {
+  --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SF Mono", Monaco, "Cascadia Code", Consolas, monospace;
+}
+```
+
+### Type Scale
+
+| Token         | Size | Weight | Line Height | Usage                |
+| ------------- | ---- | ------ | ----------- | -------------------- |
+| `--text-xs`   | 11px | 400    | 14px        | Metadata, timestamps |
+| `--text-sm`   | 12px | 400    | 16px        | Labels, captions     |
+| `--text-base` | 14px | 400    | 20px        | Body text, inputs    |
+| `--text-md`   | 15px | 500    | 20px        | Subheadings          |
+| `--text-lg`   | 16px | 600    | 22px        | Section headers      |
+| `--text-xl`   | 18px | 600    | 24px        | Panel title          |
+
+---
+
+## 🧩 Component Specifications
+
+### 1. Preset Card Component
+
+**Visual Structure:**
 
 ```
 ┌─────────────────────┐
-│       Preview       │ ← 60fps Canvas Preview
-│       "Abc"         │
-├─────────────────────┤
-│ Preset Name     [↓] │ ← Semi-translucent label
+│                     │
+│   [Text Preview]    │  ← Live rendered text in preset style
+│                     │
+│   Preset Name       │  ← 12px text, centered
+│       [↓]           │  ← Download icon (hover only)
 └─────────────────────┘
 ```
 
-### 2.2 The Gradient Scrubber (Control Hub)
+**Specifications:**
 
-The dual-handle scrubber is the centerpiece of the interaction experience.
+- **Size**: 110px × 95px
+- **Background**: `--bg-card` (#323232)
+- **Border**: 1px solid `--border-subtle` (#3a3a3a)
+- **Border Radius**: 6px
+- **Padding**: 8px
+- **Text Preview**:
+  - Centered vertically
+  - Max 2 lines
+  - Preview text: "Abc" or actual style example
+- **Label**:
+  - 12px, `--text-secondary`
+  - Bottom-aligned, 8px from bottom
+  - Truncate with ellipsis if too long
+- **Download Icon**:
+  - 16px × 16px
+  - Top-right corner, 6px margin
+  - Opacity 0 default, 1 on hover
+  - Transition: 0.2s ease
 
-- **The Track**: 6px height, #27272a background.
-- **The Range**: `linear-gradient(90deg, #00d4ff 0%, #ff006e 100%)`.
-- **The Handles**: 18px diameter circles with white center dots.
-- **Interaction**: Spring-loaded snapping to word-level timestamps (100ms snap).
+**States:**
 
-### 2.3 Interactive Style Editor
-
-- **Configuration**: Floating "Glass" panel on the right (collapsed by default).
-- **Sliders**: Custom range inputs with gradient tracks and numerical tooltips.
-- **Color Picker**: Compact Spectrum-style picker with hex input.
-
----
-
-## 3. Design Tokens (Obsidian System)
-
-| Token Name      | Value                 | Purpose                         |
-| --------------- | --------------------- | ------------------------------- |
-| `--bg-main`     | #18181b               | The deepest background layer    |
-| `--bg-surface`  | #27272a               | Secondary panels and headers    |
-| `--bg-glass`    | rgba(39, 39, 42, 0.6) | 12px backdrop-filter: blur      |
-| `--accent-cyan` | #00d4ff               | Success, Left Handle, Selection |
-| `--accent-pink` | #ff006e               | Error, Right Handle, Animations |
-| `--text-base`   | #fafafa               | Primary readable text           |
-| `--text-muted`  | #a1a1aa               | Captions and labels             |
-
----
-
-## 4. Interaction Patterns
-
-### 4.1 "The 3-Click Guarantee"
-
-1. **Selection**: Hover card (Lift effect).
-2. **Adjustment**: Drag scrubber (Liquid gradient expands).
-3. **Execute**: Click "Generate" (Pulse effect + Progress bar).
-
-### 4.2 Animation Transitions
-
-- **Tab Switching**: 0.3s horizontal slide with fade.
-- **Preset Selection**: 0.15s border scaling.
-- **Error States**: Subtle horizontal shake (haptic visual).
+- **Default**: Border subtle, no shadow
+- **Hover**:
+  - Background → `--bg-card-hover` (#383838)
+  - Border → `--border-medium` (#4a4a4a)
+  - Download icon appears
+  - Cursor: pointer
+- **Selected**:
+  - Border → 2px solid `--accent-blue`
+  - Box-shadow → `--glow-selection`
+  - Background → `--bg-card-hover`
+- **Disabled**:
+  - Opacity: 0.5
+  - Cursor: not-allowed
 
 ---
 
-## 5. Responsive Layout Matrix
+### 2. Animation Preset Card
 
-| Width     | Layout Strategy       | Preset Columns |
-| --------- | --------------------- | -------------- |
-| **280px** | Stacked (Mobile-like) | 2              |
-| **350px** | Standard Panel        | 3              |
-| **450px** | Expanded View         | 4              |
-| **600px** | Full Workshop         | 6              |
+**Visual Structure:**
+
+```
+┌─────────────────────┐
+│                     │
+│     ABC123          │  ← Preview text with animation style
+│                     │
+│  Animation Name     │  ← 12px label
+└─────────────────────┘
+```
+
+**Specifications:**
+
+- **Size**: 120px × 100px
+- **Background**: `--bg-card` (#323232)
+- **Border**: 1px solid `--border-subtle`
+- **Border Radius**: 6px
+- **Padding**: 12px
+- **Preview Text**: "ABC123"
+  - 24px font size
+  - Centered
+  - Shows animation style (e.g., shadow, 3D, stroke)
+- **Label**:
+  - 12px, `--text-secondary`
+  - Bottom-aligned, 8px from bottom
+  - Truncate with ellipsis
+
+**States:**
+
+- **Default**: Same as preset card
+- **Hover**: Same as preset card
+- **Selected**:
+  - Border → 2px solid `--accent-blue`
+  - Box-shadow → `--glow-selection`
+  - Checkmark icon (14px) in top-right corner
 
 ---
 
-## 6. Visual Assets
+### 3. Timeline Scrubber Component
 
-- **Icons**: [Lucide Icon Set](https://lucide.dev) (v1.0 compatible).
-- **Typography**: Inter (Primary), Roboto Mono (Timestamps).
-- **Images**: Dynamic Canvas placeholders for all presets to ensure no missing assets.
+**Visual Structure:**
+
+```
+┌────────────────────────────────────┐
+│  ●─────────────────────●           │  ← Track with two handles
+│  ↑                     ↑           │
+│  In                   Out          │
+└────────────────────────────────────┘
+```
+
+**Specifications:**
+
+- **Container Height**: 48px
+- **Track**:
+  - Height: 6px
+  - Background: `--bg-timeline` (#2a2a2a)
+  - Border-radius: 3px
+- **Fill (between handles)**:
+  - Background: `--accent-blue` (#00a4ff)
+  - Height: 6px
+- **Handles**:
+  - Size: 16px diameter circle
+  - Background: `--accent-blue`
+  - Border: 2px solid #ffffff
+  - Box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4)
+  - Cursor: grab (when dragging: grabbing)
+- **Labels**:
+  - 11px, `--text-secondary`
+  - Positioned below respective handle
+
+**Interactions:**
+
+- Drag either handle to set in/out points
+- Click track to jump playhead
+- Handles snap to word boundaries (if word-level timing enabled)
 
 ---
 
-## 7. Accessibility (AA Standard)
+### 4. Category Tab Bar
 
-- **Contrast**: Contrast levels maintained at 7:1 for all primary text.
-- **Focus States**: High-visibility 2px rings for keyboard navigation.
-- **Motion**: `prefers-reduced-motion` toggle in settings to disable lift/slide 效果.
+**Visual Structure:**
 
-**Next Steps**: Implementation of CSS variables in `index.css` following this Obsidian system.
+```
+┌────────────────────────────────────┐
+│ [Trending] [Default] [All] [Filter▼]│
+└────────────────────────────────────┘
+```
+
+**Specifications:**
+
+- **Tab Height**: 36px
+- **Tab Padding**: 12px horizontal
+- **Font**: 13px, 500 weight
+- **Background**: Transparent
+- **Border-bottom**: 2px solid transparent
+
+**States:**
+
+- **Default**: `--text-secondary` color
+- **Hover**: `--text-primary` color
+- **Active**:
+  - Color: `--accent-blue`
+  - Border-bottom: 2px solid `--accent-blue`
+  - Font-weight: 600
+
+---
+
+### 5. Primary Action Button
+
+**Specifications:**
+
+- **Height**: 40px
+- **Width**: 100% (full-width in panel)
+- **Background**: `--accent-blue` (#00a4ff)
+- **Text**: 14px, 600 weight, uppercase
+- **Color**: `#ffffff`
+- **Border-radius**: 4px
+- **Box-shadow**: `--shadow-sm`
+
+**States:**
+
+- **Hover**:
+  - Background → `--accent-blue-hover`
+  - Transform: translateY(-1px)
+  - Box-shadow → `--shadow-md`
+- **Active/Pressed**:
+  - Background → `--accent-blue-active`
+  - Transform: translateY(0)
+- **Disabled**:
+  - Background: #505050
+  - Color: #808080
+  - Cursor: not-allowed
+
+---
+
+## 🎭 Animation Specifications
+
+### Micro-interactions
+
+```css
+:root {
+  --transition-fast: 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+```
+
+### Animation Patterns
+
+- **Hover**: Background color transitions (0.2s)
+- **Selection**: Border + glow fade-in (0.15s)
+- **Modal Enter**: Fade + scale from 0.95 to 1 (0.2s)
+- **Progress**: Smooth width animation (0.4s ease-out)
+- **Card Hover**: Lift 2px + shadow increase (0.2s)
+
+---
+
+## 📱 Panel Layout Specifications
+
+### Main Panel Structure
+
+```
+┌──────────────────────────────────────┐
+│  Auto Captions              [⚙️]     │ ← Header (48px)
+├──────────────────────────────────────┤
+│                                      │
+│  [Quick Generate Section]            │ ← Default view (collapsible)
+│  - Layer dropdown                    │
+│  - Generate button                   │
+│                                      │
+├──────────────────────────────────────┤
+│                                      │
+│  [Trending] [All] [Custom] [↓]       │ ← Category tabs (36px)
+│                                      │
+│  ┌────┐ ┌────┐ ┌────┐ ┌────┐        │
+│  │    │ │    │ │    │ │    │        │ ← Preset grid
+│  └────┘ └────┘ └────┘ └────┘        │   (6 columns max)
+│  ┌────┐ ┌────┐ ┌────┐ ┌────┐        │
+│  │    │ │    │ │    │ │    │        │
+│  └────┘ └────┘ └────┘ └────┘        │
+│                                      │
+├──────────────────────────────────────┤
+│                                      │
+│  [Animation Presets Tab]             │ ← Secondary tab
+│                                      │
+│  ┌──────┐ ┌──────┐ ┌──────┐         │
+│  │      │ │      │ │      │         │ ← Animation grid
+│  └──────┘ └──────┘ └──────┘         │   (5 columns max)
+│                                      │
+│  ●────────────────●                  │ ← Timeline scrubber
+│                                      │
+└──────────────────────────────────────┘
+```
+
+### Responsive Behavior
+
+- **280-350px width**: 2 columns for presets
+- **350-450px width**: 3 columns for presets
+- **450-550px width**: 4 columns for presets
+- **550px+ width**: 5-6 columns for presets
+
+---
+
+## 🎯 User Flow Maps
+
+### Primary Flow: Quick Generate (1 Click)
+
+```
+1. User opens panel
+   └─ Default preset & animation already selected
+2. User clicks "Generate Captions"
+   └─ Uses current comp's first video layer
+   └─ Applies default style + animation
+   └─ Done
+```
+
+### Secondary Flow: Custom Style (3 Clicks)
+
+```
+1. User clicks "Style Presets" tab
+2. User clicks desired preset card
+   └─ Card highlights, preview updates
+3. User clicks "Generate Captions"
+   └─ Done
+```
+
+### Tertiary Flow: Custom Animation (3 Clicks)
+
+```
+1. User clicks "Animation" tab
+2. User clicks animation preset
+   └─ Timeline scrubber appears
+   └─ User can optionally adjust in/out points
+3. User clicks "Generate Captions"
+   └─ Done
+```
+
+### Power User Flow: Full Customization (Max 5 Clicks)
+
+```
+1. Select custom style preset [1]
+2. Switch to animation tab [2]
+3. Select animation preset [3]
+4. Adjust timeline in/out points [4]
+5. Generate [5]
+```
+
+---
+
+## ♿ Accessibility Standards
+
+### Color Contrast
+
+| Combination        | Ratio  | Grade |
+| ------------------ | ------ | ----- |
+| White on #1e1e1e   | 15.8:1 | AAA   |
+| White on #2c2c2c   | 13.3:1 | AAA   |
+| #b0b0b0 on #1e1e1e | 8.4:1  | AAA   |
+| #00a4ff on #1e1e1e | 6.2:1  | AA    |
+
+### Keyboard Navigation
+
+- **Tab**: Navigate between interactive elements
+- **Shift+Tab**: Navigate backwards
+- **Enter/Space**: Activate buttons, select presets
+- **Arrow Keys**: Navigate within grid layouts
+- **Escape**: Close modals, deselect
+- **Home/End**: Jump to first/last item in grid
+
+### Screen Reader Support
+
+- All cards have descriptive `aria-label`
+- Progress indicators announce percentage updates
+- Selected state announced as "selected"
+- Tab navigation order matches visual layout
+
+---
+
+## 📦 Component Library Summary
+
+### Atoms (Basic Building Blocks)
+
+- Text labels (xs, sm, base, md, lg, xl)
+- Icons (16px, 20px, 24px)
+- Dividers (1px solid `--border-subtle`)
+
+### Molecules (Combined Components)
+
+- Preset card (thumbnail + label + download)
+- Animation card (preview + label + selection)
+- Timeline scrubber (track + handles + labels)
+- Category tab (label + active indicator)
+
+### Organisms (Complex Components)
+
+- Preset grid (cards + category tabs + search)
+- Animation browser (cards + timeline + preview)
+- Quick generate panel (dropdown + button)
+- Header bar (title + settings icon)
+
+### Templates (Full Layouts)
+
+- Main panel layout (all sections combined)
+- Modal overlay (for settings/advanced options)
+- Error/success states (toast notifications)
+
+---
+
+## 🔍 Design Validation Checklist
+
+- [ ] All colors match Adobe After Effects native palette
+- [ ] Text contrast meets WCAG 2.1 AAA standards
+- [ ] No action requires more than 3 clicks
+- [ ] Hover states are consistent across all components
+- [ ] Focus indicators clearly visible for keyboard navigation
+- [ ] Responsive grid adapts to panel width (280px - 600px)
+- [ ] Animations respect `prefers-reduced-motion`
+- [ ] All interactive elements have proper ARIA labels
+- [ ] Loading states provide clear progress feedback
+- [ ] Error messages are actionable and clear
+
+---
+
+## 📚 References
+
+### Adobe After Effects Design Patterns
+
+- Panel chrome: #1e1e1e background
+- Adobe blue: #00a4ff for all selections
+- Subtle borders: #3a3a3a
+- Flat design: minimal shadows
+- Compact spacing: 8px grid system
+
+### Inspiration from CapCut
+
+- Visual preset browsing (not dropdowns)
+- Live text previews in cards
+- Timeline scrubber for animation control
+- Category-based filtering
+- **BUT**: More professional, less colorful, AE-native feel
+
+### AE-Specific Enhancements
+
+- Native layer creation (not external files)
+- Keyframe integration
+- Expression support
+- Parent-child relationships for complex animations
+- Marker-based synchronization
