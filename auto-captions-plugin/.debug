@@ -1,0 +1,12 @@
+<ExtensionList>
+    <Extension Id="com.yourcompany.autocaptions.panel">
+        <HostList>
+            <Host Name="PHXS" Port="8088" />
+            <Host Name="AEFT" Port="8088" />
+            <Host Name="PPRO" Port="8088" />
+            <Host Name="IDSN" Port="8088" />
+            <Host Name="AUDT" Port="8088" />
+            <Host Name="FLPR" Port="8088" />
+        </HostList>
+    </Extension>
+</ExtensionList>

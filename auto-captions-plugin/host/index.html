@@ -10,7 +10,7 @@
         <!-- Header -->
         <header class="header">
             <h1>Auto Captions</h1>
-            <div class="settings-icon">⚙️</div>
+            <div class="settings-icon" onclick="openSettings()">⚙️</div>
         </header>
 
         <div class="main-content">
@@ -34,10 +34,9 @@
             <section>
                 <div class="library-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                     <div class="tabs-nav">
-                        <div class="tab-item" data-tab="trending">Trending</div>
-                        <div class="tab-item" data-tab="my-presets">My Presets</div>
+                        <div class="tab-item active" data-tab="styles">Styles</div>
+                        <div class="tab-item" data-tab="animations">Animations</div>
                         <div class="tab-item" data-tab="imported">Imported</div>
-                        <div class="tab-item" data-tab="animation">Animation</div>
                     </div>
                     <div style="display:flex; gap:5px;">
                         <button id="btnImportPreset" style="background:var(--bg-card); border:1px solid var(--border-subtle); color:var(--text-secondary); border-radius:4px; font-size:12px; height:24px; padding:0 8px; cursor:pointer;" title="Import .accpreset">Import</button>
@@ -79,20 +78,72 @@
         </div>
     </div>
 
-    <!-- Scripts -->
-    <!-- Load PresetManager First -->
-    <script src="PresetManager.js"></script>
-    <script src="components/PreviewCanvas.js"></script>
-    <script src="StyleEditor.js"></script>
-    <script src="components/PresetCard.js"></script>
-    <script src="components/AnimationCard.js"></script>
-    <script src="components/QuickSwitcher.js"></script>
-    <script src="app.js"></script>
+    <!-- Scripts Moved to End -->
 
     <!-- Hidden Style Editor Container -->
     <div id="styleEditorContainer" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; z-index:100;"></div>
     
     <!-- Quick Switcher HUD Container -->
     <div id="quickSwitcherContainer"></div>
+
+    <!-- Import Preview Modal -->
+    <div id="importModal" class="modal-overlay">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3>Import Preset</h3>
+                <button class="close-btn" id="btnCloseImportModal">×</button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="modal-preview-box">
+                    <canvas id="importPreviewCanvas" width="280" height="140"></canvas>
+                </div>
+                
+                <div class="metadata-grid">
+                    <span class="meta-label">Name:</span>
+                    <span class="meta-value" id="metaName">-</span>
+                    
+                    <span class="meta-label">Author:</span>
+                    <span class="meta-value" id="metaAuthor">-</span>
+                    
+                    <span class="meta-label">Created:</span>
+                    <span class="meta-value" id="metaDate">-</span>
+
+                    <div class="meta-desc" id="metaDesc">No description available.</div>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button id="btnCancelImport" class="btn-secondary">Cancel</button>
+                <button id="btnConfirmImport" class="btn-primary" style="width:auto; padding:0 20px;">Import Preset</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:300; align-items:center; justify-content:center;" onclick="closeSettingsModal(event)">
+        <div class="modal-card" style="background:var(--bg-panel); width:300px; padding:20px; border-radius:8px; border:1px solid var(--border-medium); box-shadow: 0 4px 12px rgba(0,0,0,0.5);">
+            <h3 style="margin-top:0; color:var(--text-primary); margin-bottom:15px;">Settings</h3>
+            
+            <div class="prop-group" style="margin-bottom:20px;">
+                <label style="display:block; color:var(--text-secondary); font-size:12px; margin-bottom:8px;">Groq API Key</label>
+                <input type="password" id="inputApiKey" placeholder="gsk_..." style="width:100%; box-sizing:border-box; padding:8px; border-radius:4px; border:1px solid var(--border-subtle); background:var(--bg-input); color:var(--text-primary);">
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:10px;">
+                <button id="btnCloseSettings" class="btn-primary" style="width:auto; padding:0 20px;" onclick="saveSettings()">Save & Close</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Scripts (Moved to End) -->
+    <script src="CSInterface.js"></script>
+    <script src="PresetManager.js"></script>
+    <script src="components/PreviewCanvas.js"></script>
+    <script src="StyleEditor.js"></script>
+    <script src="components/PresetCard.js"></script>
+    <script src="components/AnimationCard.js"></script>
+    <script src="components/QuickSwitcher.js"></script>
+    <script src="app.js?v=3"></script>
 </body>
 </html>

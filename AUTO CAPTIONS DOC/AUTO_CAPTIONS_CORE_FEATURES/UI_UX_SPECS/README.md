@@ -20,17 +20,20 @@ This directory contains comprehensive design system documentation, component spe
 ### Core Principles
 
 1. **Visual-First Design**
+
    - Every action provides immediate visual feedback
    - Live previews update in real-time
    - No blind styling - see what you get
 
 2. **3-Click Philosophy**
+
    - Maximum efficiency with minimal steps
    - Selection → Choose → Apply workflow
    - No unnecessary modal dialogs
 
-3. **Professional Dark Theme**
-   - Inspired by modern creative tools
+3. **Native Adobe Theme**
+
+   - Seamless integration with After Effects
    - Reduces eye strain during long sessions
    - Accent colors provide clear affordances
 
@@ -47,9 +50,9 @@ This directory contains comprehensive design system documentation, component spe
 
 | Token            | Value   | Usage                           |
 | ---------------- | ------- | ------------------------------- |
-| `--accent-cyan`  | #00D4FF | Primary selection, focus states |
-| `--accent-pink`  | #FF006E | Secondary accent, gradients     |
-| `--bg-card`      | #1A1A1A | Card backgrounds                |
+| `--accent-blue`  | #00A4FF | Primary selection, focus states |
+| `--bg-app`       | #1E1E1E | Application background          |
+| `--bg-card`      | #323232 | Card backgrounds                |
 | `--text-primary` | #FFFFFF | Primary text                    |
 
 ### Typography

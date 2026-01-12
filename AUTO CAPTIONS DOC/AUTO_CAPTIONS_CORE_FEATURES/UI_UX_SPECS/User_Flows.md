@@ -176,7 +176,7 @@ User imports a .accpreset file shared by the community.
    - Imported (from files)
 3. Use filter dropdown to narrow
 4. Click preset card to select
-5. Selected card shows cyan border + glow
+5. Selected card shows Adobe Blue border + glow (as per `03_DESIGN.MD`)
 6. Double-click to open in Style Editor
 ```
 

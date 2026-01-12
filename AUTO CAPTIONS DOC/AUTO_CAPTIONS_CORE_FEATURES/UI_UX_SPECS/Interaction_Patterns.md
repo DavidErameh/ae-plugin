@@ -4,16 +4,22 @@
 
 ### Preset Card Hover
 
+---
+
+## Hover States
+
+### Preset Card Hover
+
 ```css
 .preset-card:hover {
   background: var(--bg-card-hover); /* #222222 */
-  border-color: var(--border-hover); /* #3a3a3a */
-  transform: translateY(-2px); /* Lift effect */
-  box-shadow: var(--shadow-card-hover); /* Enhanced shadow */
+  border-color: var(--border-medium);
+  transform: translateY(-1px); /* Lift effect */
+  box-shadow: var(--shadow-sm);
 }
 
 /* Action buttons appear on hover */
-.preset-card:hover .preset-actions {
+.preset-card:hover .download-icon {
   opacity: 1;
 }
 ```
@@ -23,7 +29,7 @@
 ```css
 .btn-primary:hover {
   transform: translateY(-1px);
-  box-shadow: var(--shadow-card-hover), var(--glow-cyan);
+  box-shadow: var(--shadow-md);
 }
 
 .btn-secondary:hover {
@@ -52,8 +58,8 @@ All interactive elements have visible focus indicators for keyboard navigation.
 ```css
 *:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px var(--accent-cyan-glow);
-  border-color: var(--accent-cyan);
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 1px var(--border-focus);
 }
 ```
 
@@ -72,7 +78,7 @@ All interactive elements have visible focus indicators for keyboard navigation.
 ```css
 .preset-card:focus-visible {
   border: var(--border-selected);
-  box-shadow: var(--glow-cyan);
+  box-shadow: var(--glow-selection);
 }
 ```
 
@@ -118,7 +124,7 @@ All interactive elements have visible focus indicators for keyboard navigation.
 .progress-bar-fill {
   height: 100%;
   background: var(--gradient-cyan-pink);
-  transition: width 0.3s ease;
+  transition: width 0.3s ease-out;
 }
 ```
 
@@ -224,8 +230,8 @@ All interactive elements have visible focus indicators for keyboard navigation.
 ```css
 .preset-card.selected {
   border: var(--border-selected);
-  box-shadow: var(--glow-cyan);
-  animation: selectPulse 0.3s ease;
+  box-shadow: var(--glow-selection);
+  animation: selectPulse 0.2s ease;
 }
 
 @keyframes selectPulse {
@@ -316,11 +322,11 @@ All interactive elements have visible focus indicators for keyboard navigation.
 
 ## Animation Timing Reference
 
-| Element            | Duration | Easing      |
-| ------------------ | -------- | ----------- |
-| Hover states       | 150ms    | ease        |
-| Panel transitions  | 300ms    | ease        |
-| Selection feedback | 200ms    | ease        |
-| Toast appearance   | 200ms    | ease        |
-| Progress updates   | 300ms    | ease        |
-| Skeleton pulse     | 1500ms   | ease-in-out |
+| Element            | Duration | Easing                       |
+| ------------------ | -------- | ---------------------------- |
+| Hover states       | 0.2s     | cubic-bezier(0.4, 0, 0.2, 1) |
+| Panel transitions  | 0.3s     | cubic-bezier(0.4, 0, 0.2, 1) |
+| Selection feedback | 0.15s    | ease                         |
+| Toast appearance   | 200ms    | ease                         |
+| Progress updates   | 300ms    | ease                         |
+| Skeleton pulse     | 1500ms   | ease-in-out                  |

@@ -1,8 +1,21 @@
 document.addEventListener('DOMContentLoaded', async () => {
-    const csInterface = new CSInterface();
-    const presetManager = new PresetManager();
-    // Initialize Data
-    await presetManager.loadPresets();
+    let csInterface = null;
+    let presetManager = null;
+    try {
+        if (typeof CSInterface !== 'undefined') {
+            csInterface = new CSInterface();
+        } else {
+            console.error("CSInterface NOT FOUND!");
+            const st = document.getElementById('statusText');
+            if(st) st.textContent = "Error: CSInterface Missing";
+        }
+        
+        presetManager = new PresetManager();
+        // Initialize Data
+        await presetManager.loadPresets();
+    } catch(e) {
+        console.error("Initialization Error:", e);
+    }
 
     // Style Editor Init
     const styleEditor = new StyleEditor('styleEditorContainer', presetManager);
@@ -10,22 +23,104 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Quick Switcher Init
     const quickSwitcher = new QuickSwitcher('quickSwitcherContainer', presetManager);
 
-    // Refresh Grid on Save
-    window.addEventListener('preset-saved', () => renderGrid(searchInput ? searchInput.value : ''));
+    // --- Global Handlers (Attached to Window for Inline HTML Access) ---
+    window.saveSettings = function() {
+        const inputApiKey = document.getElementById('inputApiKey');
+        const btnCloseSettings = document.getElementById('btnCloseSettings');
+        const settingsModal = document.getElementById('settingsModal');
+
+        if(inputApiKey) {
+            try {
+                const key = inputApiKey.value.trim();
+                // CEP LocalStorage sometimes needs a slight delay or specific context, 
+                // but usually this works.
+                if(key) localStorage.setItem('groq_api_key', key);
+                else localStorage.removeItem('groq_api_key');
+                
+                if(btnCloseSettings) {
+                    btnCloseSettings.textContent = "Saved!";
+                    setTimeout(() => { btnCloseSettings.textContent = "Save & Close"; }, 1000);
+                }
+            } catch(e) {
+                alert("Error saving: " + e.message);
+            }
+        }
+        if(settingsModal) settingsModal.style.display = 'none';
+    };
+
+    window.openSettings = function() {
+        const settingsModal = document.getElementById('settingsModal');
+        const inputApiKey = document.getElementById('inputApiKey');
+        if(settingsModal) {
+            settingsModal.style.display = 'flex';
+            if(inputApiKey) inputApiKey.value = localStorage.getItem('groq_api_key') || '';
+        }
+    };
+
+    window.closeSettingsModal = function(e) {
+        const settingsModal = document.getElementById('settingsModal');
+        if(e.target === settingsModal) settingsModal.style.display = 'none';
+    };
+
+    // --- Legacy Listeners (Can remove or keep as fallback) ---
+
+    if (settingsModal) {
+        settingsModal.addEventListener('click', (e) => {
+             if(e.target === settingsModal) settingsModal.style.display = 'none';
+        });
+    }
+
+    // Load API Key on Init
+    if (inputApiKey) {
+        inputApiKey.value = localStorage.getItem('groq_api_key') || '';
+    }
+
+    // Refresh Grid on Save & Show Toast
+    window.addEventListener('preset-saved', (e) => {
+        renderGrid(searchInput ? searchInput.value : '');
+        const name = e.detail && e.detail.name ? e.detail.name : 'Preset';
+        
+        // Simple Toast Logic
+        const statusText = document.getElementById('statusText');
+        if (statusText) {
+            const original = statusText.textContent;
+            statusText.textContent = `Saved "${name}"!`;
+            statusText.style.color = 'var(--success)';
+            setTimeout(() => {
+                statusText.textContent = 'Ready';
+                statusText.style.color = 'var(--text-tertiary)';
+            }, 2000);
+        }
+    });
 
     // Handle Quick Apply
     window.addEventListener('quick-apply-preset', (e) => {
         const preset = e.detail;
-        // TODO: Call ExtendScript for batch application
-        // csInterface.evalScript(`applyPresetToSelectedLayers('${JSON.stringify(preset)}')`);
-        // For now, reuse regular generation or specific function?
-        // Let's implement specific batch function in main.jsx
-        // We need indices. The QuickSwitcher logic suggests getting indices first.
-        // Actually, let's just pass the preset to a new JSX function that handles "apply to selected"
-        const cssStyle = JSON.stringify(preset.cssStyle); 
-        csInterface.evalScript(`applyStyleToSelectedLayers(${JSON.stringify(cssStyle)})`, (res) => {
+        const payload = JSON.stringify({ cssStyle: preset.cssStyle }); 
+        csInterface.evalScript(`applyStyleToSelectedLayers('${payload}')`, (res) => {
            console.log("Quick apply result:", res); 
+           if(res && res.includes("Applied")) {
+               const st = document.getElementById('statusText');
+               if(st) st.textContent = res;
+               setTimeout(() => { if(st) st.textContent = 'Ready'; }, 2000);
+           }
         });
+    });
+
+    // Handle Delete Preset (from Card)
+    window.addEventListener('delete-preset', (e) => {
+        const { id, name } = e.detail;
+        // Confirm before delete
+        if(confirm(`Are you sure you want to delete "${name}"?`)) {
+            presetManager.deleteUserPreset(id);
+            renderGrid(searchInput ? searchInput.value : '');
+            // Optional: Show toast
+            const st = document.getElementById('statusText');
+            if(st) {
+                st.textContent = `Deleted "${name}"`;
+                setTimeout(() => { st.textContent = 'Ready'; }, 2000);
+            }
+        }
     });
 
     // Polling for Selection (Every 1s)
@@ -49,13 +144,37 @@ document.addEventListener('DOMContentLoaded', async () => {
     const searchInput = document.getElementById('presetSearch');
 
     // State
-    let currentCategory = 'trending';
+    let currentCategory = 'styles';
     let selectedPresetId = null;
+    let selectedAnimationType = 'fade'; // Default animation
+    let animationSpeed = 1.0;
+
+    // Animation Definitions (Matches V2 Spec)
+    const animations = [
+        { id: 'fade', name: 'Fade In' },
+        { id: 'scale-pop', name: 'Scale Pop' },
+        { id: 'slide-up', name: 'Slide Up' },
+        { id: 'blur-erase', name: 'Blur Erase' },
+        { id: 'typewriter', name: 'Typewriter' },
+        { id: 'karaoke', name: 'Karaoke' },
+        { id: 'glitch', name: 'Glitch' },
+        { id: 'neon-flicker', name: 'Neon Flicker' }
+    ];
 
     // --- 1. Grid Rendering Logic ---
     function renderGrid(filterText = '') {
         presetGrid.innerHTML = '';
-        const presets = presetManager.getPresetsByCategory(currentCategory);
+        
+        let presets = [];
+        if (currentCategory === 'styles') {
+            // Merge defaults (trending) and user presets
+            const defaults = presetManager.getPresetsByCategory('trending');
+            const user = presetManager.getPresetsByCategory('my-presets');
+            presets = [...defaults, ...user];
+        } else {
+            presets = presetManager.getPresetsByCategory(currentCategory);
+        }
+
         let hasVisible = false;
 
         presets.forEach(preset => {
@@ -147,15 +266,102 @@ document.addEventListener('DOMContentLoaded', async () => {
             tabs.forEach(t => t.classList.remove('active'));
             tab.classList.add('active');
             currentCategory = tab.dataset.tab;
-            // Clear selection on category switch or keep it? 
-            // Better to keep selection if it exists in the new list, or clear it.
-            // For now, we clear visual selection if the item isn't in the new list.
-            const exists = presetManager.getPresetsByCategory(currentCategory).find(p => p.id === selectedPresetId);
-            if (!exists) selectedPresetId = null; 
-            
-            renderGrid(searchInput ? searchInput.value : '');
+
+            // Toggle visibility of preset grid vs animation UI
+            const animationUI = document.getElementById('animationUI');
+            if (currentCategory === 'animations') {
+                presetGrid.style.display = 'none';
+                if (animationUI) animationUI.style.display = 'block';
+                renderAnimationGrid();
+            } else {
+                presetGrid.style.display = 'grid';
+                if (animationUI) animationUI.style.display = 'none';
+                const exists = presetManager.getPresetsByCategory(currentCategory).find(p => p.id === selectedPresetId);
+                if (!exists) selectedPresetId = null;
+                renderGrid(searchInput ? searchInput.value : '');
+            }
         });
     });
+
+    // --- Animation Grid Rendering ---
+    function renderAnimationGrid() {
+        const animGrid = document.getElementById('animationGrid');
+        if (!animGrid) return;
+        animGrid.innerHTML = '';
+
+        animations.forEach(anim => {
+            const card = createAnimationCard(anim, anim.id === selectedAnimationType, () => {
+                selectedAnimationType = anim.id;
+                renderAnimationGrid(); // Re-render to show selection
+            });
+            animGrid.appendChild(card);
+        });
+    }
+
+    // Speed Slider
+    const speedSlider = document.getElementById('speedSlider');
+    const speedLabel = document.querySelector('.speed-label');
+    if (speedSlider) {
+        speedSlider.addEventListener('input', (e) => {
+            animationSpeed = parseFloat(e.target.value);
+            if (speedLabel) speedLabel.textContent = `Speed: ${animationSpeed.toFixed(1)}x`;
+        });
+    }
+
+    // --- Timing Scrubber ---
+    let animInDuration = 0.3;
+    let animOutDuration = 0.3;
+    const timingValue = document.getElementById('timingValue');
+    const scrubberTrack = document.querySelector('.scrubber-track');
+    const startHandle = document.querySelector('.scrubber-handle.start');
+    const endHandle = document.querySelector('.scrubber-handle.end');
+    const scrubberFill = document.querySelector('.scrubber-fill');
+
+    function updateTimingDisplay() {
+        if (timingValue) {
+            timingValue.textContent = `${animInDuration.toFixed(1)}s In / ${animOutDuration.toFixed(1)}s Out`;
+        }
+        // Update fill bar position
+        if (scrubberFill && startHandle && endHandle) {
+            const startPct = parseFloat(startHandle.style.left) || 20;
+            const endPct = parseFloat(endHandle.style.left) || 80;
+            scrubberFill.style.left = startPct + '%';
+            scrubberFill.style.width = (endPct - startPct) + '%';
+        }
+    }
+
+    function makeDraggable(handle, isStart) {
+        if (!handle || !scrubberTrack) return;
+        let isDragging = false;
+
+        handle.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            e.preventDefault();
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            const rect = scrubberTrack.getBoundingClientRect();
+            let pct = ((e.clientX - rect.left) / rect.width) * 100;
+            pct = Math.max(0, Math.min(100, pct));
+            
+            if (isStart) {
+                pct = Math.min(pct, parseFloat(endHandle.style.left || 80) - 5);
+                handle.style.left = pct + '%';
+                animInDuration = (pct / 100) * 1.0; // Max 1.0s
+            } else {
+                pct = Math.max(pct, parseFloat(startHandle.style.left || 20) + 5);
+                handle.style.left = pct + '%';
+                animOutDuration = ((100 - pct) / 100) * 1.0;
+            }
+            updateTimingDisplay();
+        });
+
+        document.addEventListener('mouseup', () => { isDragging = false; });
+    }
+
+    if (startHandle) makeDraggable(startHandle, true);
+    if (endHandle) makeDraggable(endHandle, false);
 
     // Search
     if(searchInput) {
@@ -168,6 +374,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     const btnImport = document.getElementById('btnImportPreset');
     const fileInput = document.getElementById('fileInput');
 
+    // Import Modal Elements
+    const importModal = document.getElementById('importModal');
+    const btnConfirmImport = document.getElementById('btnConfirmImport');
+    const btnCancelImport = document.getElementById('btnCancelImport');
+    const importPreview = new PreviewCanvas('importPreviewCanvas');
+    let pendingImportData = null;
+
     if (btnImport && fileInput) {
         btnImport.addEventListener('click', () => {
             fileInput.click();
@@ -179,20 +392,82 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             const reader = new FileReader();
             reader.onload = (event) => {
-                const result = presetManager.importPreset(event.target.result);
-                if (result.success) {
-                    alert("Imported successfully: " + result.preset.name);
-                    // Switch to Imported tab
-                    tabs.forEach(t => t.classList.remove('active'));
-                    document.querySelector('[data-tab="imported"]').classList.add('active');
-                    currentCategory = 'imported';
-                    renderGrid();
-                } else {
-                    alert("Import Failed: " + result.error);
+                try {
+                    const data = JSON.parse(event.target.result);
+                    const validation = presetManager.validatePreset(data);
+                    
+                    if (!validation.valid) {
+                        alert("Invalid Preset: " + validation.error);
+                        return;
+                    }
+
+                    // Populate Modal
+                    pendingImportData = data;
+                    document.getElementById('metaName').textContent = data.metadata.name;
+                    document.getElementById('metaAuthor').textContent = data.metadata.author || 'Unknown';
+                    document.getElementById('metaDate').textContent = new Date(data.metadata.createdAt).toLocaleDateString() || '-';
+                    document.getElementById('metaDesc').textContent = data.metadata.description || 'No description available.';
+                    
+                    // Show Modal (CSS Class Toggle)
+                    importModal.classList.add('visible');
+                    
+                    // Render Preview
+                    requestAnimationFrame(() => {
+                        importPreview.render("Abc", data.preset.cssStyle); 
+                    });
+
+                } catch (err) {
+                    alert("Error parsing file: " + err.message);
                 }
             };
             reader.readAsText(file);
-            fileInput.value = ''; // Reset
+            fileInput.value = ''; // Reset to allow re-selection
+        });
+        
+        // Modal Actions
+        btnConfirmImport.addEventListener('click', () => {
+            if(!pendingImportData) return;
+            
+            const result = presetManager.importPreset(JSON.stringify(pendingImportData));
+            
+            if (result.success) {
+                // Determine category to switch to
+                tabs.forEach(t => t.classList.remove('active'));
+                const impTab = document.querySelector('[data-tab="imported"]');
+                if(impTab) impTab.classList.add('active');
+                
+                currentCategory = 'imported';
+                renderGrid();
+                
+                // Hide Modal
+                importModal.classList.remove('visible');
+                pendingImportData = null;
+                
+                // Toast
+                const st = document.getElementById('statusText');
+                if(st) {
+                    st.textContent = `Imported "${result.preset.name}"`;
+                    setTimeout(() => st.textContent = "Ready", 2000);
+                }
+            } else {
+                alert("Import Failed: " + result.error);
+            }
+        });
+
+        const closeImport = () => {
+             importModal.classList.remove('visible');
+             pendingImportData = null;
+        };
+
+        btnCancelImport.addEventListener('click', closeImport);
+        
+        // Also X button
+        const btnClose = document.getElementById('btnCloseImportModal');
+        if(btnClose) btnClose.addEventListener('click', closeImport);
+
+        // Close on background click (overlay)
+        importModal.addEventListener('click', (e) => {
+            if(e.target === importModal) closeImport();
         });
     }
 
@@ -208,6 +483,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     const refreshLayers = () => {
         csInterface.evalScript('getVideoLayers()', (result) => {
             if (!result || result === 'null') return;
+            
+            // Check for explicit error string from backend
+            if (result.startsWith("Error:")) {
+                console.error("Backend Error:", result);
+                layerSelect.innerHTML = `<option value="" disabled selected>${result}</option>`;
+                statusText.textContent = result;
+                statusText.style.color = 'var(--error)';
+                return;
+            }
+
             try {
                 const layers = JSON.parse(result);
                 const currentVal = layerSelect.value;
@@ -215,12 +500,19 @@ document.addEventListener('DOMContentLoaded', async () => {
                 // Clear existing (keep first placeholder)
                 layerSelect.innerHTML = '<option value="" disabled selected>Select a Video Layer...</option>';
                 
-                layers.forEach(layer => {
-                    const opt = document.createElement('option');
-                    opt.value = layer.index; 
-                    opt.textContent = `${layer.index}. ${layer.name}`;
-                    layerSelect.appendChild(opt);
-                });
+                if (layers.length === 0) {
+                     const opt = document.createElement('option');
+                     opt.disabled = true;
+                     opt.textContent = "No video layers found";
+                     layerSelect.appendChild(opt);
+                } else {
+                    layers.forEach(layer => {
+                        const opt = document.createElement('option');
+                        opt.value = layer.index; 
+                        opt.textContent = `${layer.index}. ${layer.name}`;
+                        layerSelect.appendChild(opt);
+                    });
+                }
 
                 if (currentVal && layers.find(l => l.index == currentVal)) {
                     layerSelect.value = currentVal;
@@ -228,7 +520,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                      layerSelect.value = layers[0].index;
                 }
                 updateGenerateButton();
-            } catch (e) { console.error(e); }
+            } catch (e) { 
+                console.error("Parse Error:", e, result);
+                statusText.textContent = "Error parsing layer data";
+            }
         });
     };
 
@@ -278,21 +573,41 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
 
             try {
+                // Check API Key
+                const apiKey = localStorage.getItem('groq_api_key');
+                if (!apiKey) {
+                     statusText.textContent = "Error: API Key missing. Check Settings.";
+                     alert("Please set your Groq API Key in Settings.");
+                     btnGenerate.disabled = false;
+                     btnGenerate.textContent = "GENERATE CAPTIONS";
+                     return;
+                }
+
                 // B. Backend Transcription
                 statusText.textContent = "Transcribing...";
                 const response = await fetch('http://localhost:3000/transcribe', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ layerPath: sourcePath })
+                    body: JSON.stringify({ layerPath: sourcePath, apiKey: apiKey })
                 });
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error("Server Error: " + errorText);
+                }
+
                 const transcriptData = await response.json();
 
                 // C. Generate Layers
                 statusText.textContent = "Generating...";
                 const payload = JSON.stringify({
                     transcript: transcriptData,
-                    preset: fullPreset
-                }).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                    preset: fullPreset,
+                    animation: {
+                        type: selectedAnimationType,
+                        speed: animationSpeed
+                    }
+                }).replace(/\\\\/g, '\\\\\\\\').replace(/'/g, "\\\\'");
 
                 csInterface.evalScript(`generateLayersV2('${payload}')`, (res) => {
                     statusText.textContent = "Done! " + res;

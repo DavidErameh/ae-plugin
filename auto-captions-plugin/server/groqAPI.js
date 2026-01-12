@@ -8,9 +8,11 @@ require('dotenv').config();
  * @param {string} audioPath - Path to the audio file.
  * @returns {Promise<Object>} - Transcript JSON object with words and timestamps.
  */
-async function transcribeAudio(audioPath) {
-    if (!process.env.GROQ_API_KEY) {
-        throw new Error('GROQ_API_KEY is missing in environment variables');
+async function transcribeAudio(audioPath, apiKey) {
+    const key = apiKey || process.env.GROQ_API_KEY;
+    
+    if (!key) {
+        throw new Error('Groq API Key is missing. Please configure it in the plugin Settings.');
     }
 
     const fileStream = fs.createReadStream(audioPath);
@@ -27,7 +29,7 @@ async function transcribeAudio(audioPath) {
             {
                 headers: {
                     ...formData.getHeaders(),
-                    'Authorization': `Bearer ${process.env.GROQ_API_KEY}`
+                    'Authorization': `Bearer ${key}`
                 }
             }
         );

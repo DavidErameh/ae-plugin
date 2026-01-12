@@ -1,16 +1,25 @@
 function createAnimationCard(animation, isSelected, onClick) {
     const card = document.createElement('div');
+    // Ensure strict V2 class usage
     card.className = `animation-card ${isSelected ? 'selected' : ''}`;
     
-    // Preview Content (Simplified for now - could be a mini canvas in future)
+    // Live Text Preview (future-proofed for canvas)
     const preview = document.createElement('div');
     preview.className = 'anim-preview';
-    preview.textContent = "ABC"; // Placeholder for animation preview
+    // "ABC" preview as per Design Doc
+    preview.textContent = "ABC"; 
     
-    // Label
+    // 12px Label
     const label = document.createElement('div');
     label.className = 'anim-label';
     label.textContent = animation.name;
+    
+    // Optional: Add selection checkmark if needed (Design Doc mentions it for future, but border is primary)
+    if (isSelected) {
+        // const check = document.createElement('div');
+        // check.className = 'icon-check';
+        // card.appendChild(check);
+    }
     
     card.appendChild(preview);
     card.appendChild(label);

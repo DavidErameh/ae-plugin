@@ -88,6 +88,22 @@ class StyleEditor {
                                 </div>
                             </div>
 
+                            <!-- Glow Group -->
+                            <div class="prop-group">
+                                <div class="group-header">
+                                    <label>Glow</label>
+                                    <input type="checkbox" id="checkGlow">
+                                </div>
+                                <div id="glowControls" class="sub-controls">
+                                    <label>Color</label>
+                                    <input type="color" id="inputGlowColor" value="#00D4FF">
+                                    <label>Intensity (<span id="valGlowIntensity">50</span>%)</label>
+                                    <input type="range" id="inputGlowIntensity" min="0" max="100" value="50">
+                                    <label>Radius (<span id="valGlowRadius">20</span>)</label>
+                                    <input type="range" id="inputGlowRadius" min="5" max="50" value="20">
+                                </div>
+                            </div>
+
                         </div>
                     </div>
 
@@ -109,6 +125,7 @@ class StyleEditor {
             'inputFontFamily', 'inputFontSize', 'inputColor',
             'checkStroke', 'inputStrokeColor', 'inputStrokeWidth',
             'checkShadow', 'inputShadowColor', 'inputShadowBlur',
+            'checkGlow', 'inputGlowColor', 'inputGlowIntensity', 'inputGlowRadius',
             'previewTextInput'
         ];
 
@@ -137,6 +154,12 @@ class StyleEditor {
                 enabled: document.getElementById('checkShadow').checked,
                 color: document.getElementById('inputShadowColor').value,
                 blur: document.getElementById('inputShadowBlur').value
+            },
+            glow: {
+                enabled: document.getElementById('checkGlow').checked,
+                color: document.getElementById('inputGlowColor').value,
+                intensity: document.getElementById('inputGlowIntensity').value,
+                radius: document.getElementById('inputGlowRadius').value
             }
         };
 
@@ -144,6 +167,8 @@ class StyleEditor {
         document.getElementById('valFontSize').textContent = style.fontSize;
         document.getElementById('valStrokeWidth').textContent = style.stroke.width + "px";
         document.getElementById('valShadowBlur').textContent = style.shadow.blur;
+        document.getElementById('valGlowIntensity').textContent = style.glow.intensity;
+        document.getElementById('valGlowRadius').textContent = style.glow.radius;
 
         // Render
         const text = document.getElementById('previewTextInput').value;
@@ -153,38 +178,57 @@ class StyleEditor {
     }
 
     open(existingPreset = null) {
-        this.container.style.display = 'block';
-        this.isVisible = true;
-
+        // Reset state or load existing
         if (existingPreset) {
-            // Load values into inputs (Implementation omitted for brevity, defaulting to init)
-            // TODO: Populate inputs from existingPreset
+            // TODO: Load logic
+        } else {
+            // Default reset if needed
         }
 
-        // Trigger initial render
-        this.handleInput();
+        // Trigger Transition
+        // We need to set display block first, then add class after a tick
+        this.container.style.display = 'block';
+        
+        requestAnimationFrame(() => {
+            const overlay = this.container.querySelector('.editor-overlay');
+            if(overlay) overlay.classList.add('visible');
+        });
+        
+        this.isVisible = true;
+        this.handleInput(); // Initial render
     }
 
     hide() {
-        this.container.style.display = 'none';
+        const overlay = this.container.querySelector('.editor-overlay');
+        if(overlay) overlay.classList.remove('visible');
+        
+        // Wait for transition to finish before hiding display
+        setTimeout(() => {
+            this.container.style.display = 'none';
+        }, 300); // 0.3s matches --transition-slow
+        
         this.isVisible = false;
     }
 
     save() {
         const name = document.getElementById('inputPresetName').value;
-        if (!name) return alert("Please enter a preset name");
+        if (!name) {
+            // Simple shake animation or red border? For now alert is safer validation
+            alert("Please enter a preset name"); 
+            return;
+        }
 
         const newPreset = {
             name: name,
             cssStyle: this.currentStyle,
-            // In a real app we might render a thumbnail image here too
+            id: Date.now().toString() // Simple ID generation
         };
 
         this.presetManager.saveUserPreset(newPreset);
-        alert("Preset Saved!");
-        this.hide();
         
-        // Trigger refresh in main app (naive approach: reload or custom event)
-        window.dispatchEvent(new CustomEvent('preset-saved'));
+        // Toast Feedback handled by listener in app.js or we dispatch success
+        window.dispatchEvent(new CustomEvent('preset-saved', { detail: { name: name } }));
+        
+        this.hide();
     }
 }

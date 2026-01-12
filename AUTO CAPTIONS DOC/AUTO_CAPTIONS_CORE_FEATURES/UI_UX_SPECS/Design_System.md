@@ -1,35 +1,38 @@
 # Design System Specification
 
-## Design Tokens
+## Core Tokens
 
 ### Color System
 
-#### Backgrounds (Ultra Dark Theme)
+#### Backgrounds (Adobe Native)
 
 ```css
 :root {
-  --bg-app: #0a0a0a; /* App background */
-  --bg-panel: #141414; /* Panel/section background */
-  --bg-card: #1a1a1a; /* Preset card background */
-  --bg-card-hover: #222222; /* Card hover state */
-  --bg-card-selected: #252525; /* Selected card */
-  --bg-elevated: #0d0d0d; /* Modals, dropdowns */
-  --bg-input: #1c1c1c; /* Form inputs */
+  --bg-app: #1e1e1e; /* Main panel background */
+  --bg-panel: #2c2c2c; /* Section containers */
+  --bg-card: #323232; /* Preset cards, inputs */
+  --bg-card-hover: #383838; /* Interactive hover state */
+  --bg-elevated: #252525; /* Modals, popovers */
+  --bg-input: #222222; /* Text inputs, dropdowns */
+  --bg-header: #1a1a1a; /* Header bar */
+  --bg-timeline: #2a2a2a; /* Scrubber track */
 }
 ```
 
-#### Accent Colors (Cyberpunk Palette)
+#### Accent Colors (Adobe Brand)
 
 ```css
 :root {
-  --accent-cyan: #00d4ff;
-  --accent-cyan-glow: rgba(0, 212, 255, 0.4);
-  --accent-pink: #ff006e;
-  --accent-pink-glow: rgba(255, 0, 110, 0.4);
-  --accent-purple: #b800e6;
-  --accent-green: #00ff9f;
-  --accent-yellow: #ffd600;
-  --accent-orange: #ff6b35;
+  --accent-blue: #00a4ff; /* Primary actions, selection */
+  --accent-blue-hover: #0094e6;
+  --accent-blue-active: #0084cc;
+  --accent-blue-glow: rgba(0, 164, 255, 0.3);
+
+  /* Semantic */
+  --success: #66bb6a;
+  --warning: #ffa726;
+  --error: #ef5350;
+  --info: #42a5f5;
 }
 ```
 
@@ -38,9 +41,9 @@
 ```css
 :root {
   --text-primary: #ffffff;
-  --text-secondary: #a0a0a0;
-  --text-tertiary: #666666;
-  --text-disabled: #404040;
+  --text-secondary: #b0b0b0;
+  --text-tertiary: #808080;
+  --text-hint: #666666;
 }
 ```
 
@@ -48,10 +51,10 @@
 
 ```css
 :root {
-  --border-default: #2a2a2a;
-  --border-hover: #3a3a3a;
-  --border-focus: var(--accent-cyan);
-  --border-selected: 2px solid var(--accent-cyan);
+  --border-subtle: #3a3a3a;
+  --border-medium: #4a4a4a;
+  --border-focus: #00a4ff;
+  --border-selected: 2px solid #00a4ff;
 }
 ```
 
@@ -62,13 +65,12 @@
 ```css
 :root {
   /* Shadows */
-  --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.5);
-  --shadow-card-hover: 0 8px 24px rgba(0, 0, 0, 0.7);
-  --shadow-elevated: 0 12px 40px rgba(0, 0, 0, 0.8);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.7);
 
   /* Glows */
-  --glow-cyan: 0 0 20px var(--accent-cyan-glow);
-  --glow-pink: 0 0 20px var(--accent-pink-glow);
+  --glow-selection: 0 0 8px var(--accent-blue-glow);
 }
 ```
 
@@ -76,11 +78,10 @@
 
 ### Gradients
 
+_Note: Adobe Native design relies on flat colors and subtle gradients only for specific interactive states, avoiding the heavy purples/pinks of the previous theme._
+
 ```css
 :root {
-  --gradient-cyan-pink: linear-gradient(135deg, #00d4ff 0%, #ff006e 100%);
-  --gradient-purple-pink: linear-gradient(135deg, #b800e6 0%, #ff006e 100%);
-  --gradient-cyan-purple: linear-gradient(135deg, #00d4ff 0%, #b800e6 100%);
   --gradient-overlay: linear-gradient(
     180deg,
     transparent 0%,
@@ -97,20 +98,22 @@
 
 ```css
 :root {
-  --font-family:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SF Mono", Monaco, "Cascadia Code", Consolas, monospace;
 }
 ```
 
 ### Type Scale
 
-| Token              | Size | Usage                    |
-| ------------------ | ---- | ------------------------ |
-| `--font-size-xs`   | 11px | Labels, metadata         |
-| `--font-size-sm`   | 12px | Secondary text, captions |
-| `--font-size-base` | 14px | Body text, inputs        |
-| `--font-size-lg`   | 16px | Section headers          |
-| `--font-size-xl`   | 18px | Panel titles             |
+| Token         | Size | Weight | Line Height | Usage                |
+| ------------- | ---- | ------ | ----------- | -------------------- |
+| `--text-xs`   | 11px | 400    | 14px        | Metadata, timestamps |
+| `--text-sm`   | 12px | 400    | 16px        | Labels, captions     |
+| `--text-base` | 14px | 400    | 20px        | Body text, inputs    |
+| `--text-md`   | 15px | 500    | 20px        | Subheadings          |
+| `--text-lg`   | 16px | 600    | 22px        | Section headers      |
+| `--text-xl`   | 18px | 600    | 24px        | Panel title          |
 
 ---
 
@@ -118,23 +121,22 @@
 
 ```css
 :root {
-  --space-xs: 4px;
-  --space-sm: 8px;
-  --space-md: 12px;
-  --space-lg: 16px;
-  --space-xl: 24px;
-  --space-2xl: 32px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
 }
 ```
 
 ### Usage Guidelines
 
 - **4px**: Tight spacing within components
-- **8px**: Default gap between related elements
-- **12px**: Card padding, form spacing
-- **16px**: Section separation
-- **24px**: Major section gaps
-- **32px**: Page-level margins
+- **8px**: Default gap (Standard Grid)
+- **12px**: Card padding
+- **16px**: Major section gaps
+- **24px**: Panel margins
 
 ---
 
@@ -142,14 +144,20 @@
 
 ```css
 :root {
-  --preset-card-width: 110px;
-  --preset-card-height: 95px;
-  --preset-card-gap: 12px;
-  --preset-card-radius: 8px;
-  --editor-width: 380px;
-  --toolbar-height: 56px;
+  --panel-min-width: 280px;
+  --panel-max-width: 600px;
+
+  --card-width: 110px;
+  --card-height: 95px;
+  --anim-card-width: 120px;
+  --anim-card-height: 100px;
+
+  --input-height: 32px;
+  --button-height: 36px;
+  --header-height: 48px;
+
   --slider-height: 4px;
-  --slider-thumb-size: 16px;
+  --slider-thumb: 14px;
 }
 ```
 
@@ -159,42 +167,36 @@
 
 ```css
 :root {
-  --transition-fast: 0.15s ease;
-  --transition-base: 0.2s ease;
-  --transition-slow: 0.3s ease;
+  --transition-fast: 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 ```
-
-### Usage
-
-- **Fast**: Hover states, small UI feedback
-- **Base**: Standard transitions, panels
-- **Slow**: Modal appearances, page transitions
 
 ---
 
 ## Visual Language
 
-### Design Patterns from References
+### Design Patterns
 
 #### Grid Layouts
 
-- Preset library uses 6-8 column responsive grid
-- Cards maintain consistent aspect ratio
-- Gap of 12px between cards
+- Responsive 2-6 columns based on panel width
+- Cards maintain aspect ratio
+- 8px-12px gap
 
 #### Card Design
 
-- Rounded corners (8px radius)
-- Subtle border (#2a2a2a)
-- Selection uses cyan glow effect
-- Hover lifts card with shadow
+- Rounded corners (6px)
+- Subtle border (#3a3a3a)
+- Selection uses **Adobe Blue** border (#00a4ff) + Glow
+- Hover darkened background + White icon
 
 #### Controls
 
-- Sliders use gradient tracks (cyan → pink)
-- Buttons use gradient backgrounds for primary actions
-- Toggle switches with smooth transitions
+- Native look and feel
+- Blue primary action buttons
+- Flat backgrounds
 
 ---
 
@@ -202,22 +204,14 @@
 
 ### Color Contrast
 
-| Combination        | Ratio | Grade |
-| ------------------ | ----- | ----- |
-| White on #0a0a0a   | 21:1  | AAA   |
-| White on #1a1a1a   | 14:1  | AAA   |
-| #a0a0a0 on #0a0a0a | 7:1   | AAA   |
-| Cyan on #0a0a0a    | 8:1   | AA    |
+| Combination        | Ratio  | Grade |
+| ------------------ | ------ | ----- |
+| White on #1e1e1e   | 15.8:1 | AAA   |
+| #b0b0b0 on #1e1e1e | 8.4:1  | AAA   |
+| #00a4ff on #1e1e1e | 6.2:1  | AA    |
 
-### Keyboard Navigation
+### Interaction
 
-- Tab order follows visual layout
-- Focus states clearly visible (cyan border + glow)
-- Escape closes modals/popups
-- Enter activates buttons
-
-### Screen Reader Support
-
-- All interactive elements have appropriate ARIA labels
-- Dynamic content updates announced
-- Meaningful alt text for preview images
+- Visible focus rings (#00a4ff)
+- Full keyboard support (Tab, Arrows, Enter)
+- ARIA labels on all inputs

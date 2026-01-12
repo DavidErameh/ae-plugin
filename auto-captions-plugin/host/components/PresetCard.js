@@ -2,22 +2,30 @@
  * PresetCard Component
  * Generates the HTML structure for a preset card using Adobe Native styles.
  * 
- * @param {Object} preset - { id, name, previewText, cssStyle }
+ * @param {Object} preset - { id, name, category, cssStyle, ... }
  * @returns {HTMLElement}
  */
 const createPresetCard = (preset) => {
     const card = document.createElement('div');
     card.className = 'preset-card';
     card.dataset.id = preset.id;
+    card.dataset.category = preset.category;
     
-    // Preview Area
-    const preview = document.createElement('div');
-    preview.className = 'preset-preview';
-    preview.innerHTML = preset.previewText || 'Abc';
+    // Preview Area (Canvas)
+    const previewContainer = document.createElement('div');
+    previewContainer.className = 'preset-preview';
+    // Canvas size matches CSS dimensions for the preview area roughly
+    const canvas = document.createElement('canvas');
+    canvas.width = 110;
+    canvas.height = 70; // Leave space for label
+    previewContainer.appendChild(canvas);
     
-    // Apply inline styles if provided (mocking the look)
-    if (preset.cssStyle) {
-        Object.assign(preview.style, preset.cssStyle);
+    // Render Preview
+    if (window.PreviewCanvas && preset.cssStyle) {
+        // Use timeout to ensure context is ready if needed, or just run
+        // Scaling font down for card
+        const cardStyle = { ...preset.cssStyle, fontSize: '40px' }; 
+        window.PreviewCanvas.renderOnCanvas(canvas, "Abc", cardStyle);
     }
     
     // Label
@@ -25,7 +33,46 @@ const createPresetCard = (preset) => {
     label.className = 'preset-label';
     label.textContent = preset.name;
     
-    card.appendChild(preview);
+    // Delete Button (Only for My Presets)
+    if (preset.category === 'my-presets') {
+        const deleteBtn = document.createElement('button');
+        deleteBtn.innerHTML = '×';
+        deleteBtn.className = 'btn-delete-preset';
+        deleteBtn.title = 'Delete Preset';
+        deleteBtn.style.cssText = `
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            font-size: 12px;
+            line-height: 1;
+            cursor: pointer;
+            display: none; /* Show on hover */
+            align-items: center;
+            justify-content: center;
+        `;
+        
+        card.appendChild(deleteBtn);
+        
+        // Show/Hide on hover
+        card.addEventListener('mouseenter', () => deleteBtn.style.display = 'flex');
+        card.addEventListener('mouseleave', () => deleteBtn.style.display = 'none');
+        
+        // Stop propagation to prevent selecting card when deleting
+        deleteBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            // Dispatch delete event for app.js to handle
+            const event = new CustomEvent('delete-preset', { detail: { id: preset.id, name: preset.name } });
+            window.dispatchEvent(event);
+        });
+    }
+    
+    card.appendChild(previewContainer);
     card.appendChild(label);
     
     return card;
@@ -40,13 +87,3 @@ const toggleSelection = (container, selectedCard) => {
     // Add to current
     selectedCard.classList.add('selected');
 };
-
-// Define global presets for V1
-const DEFAULT_PRESETS = [
-    { id: 'p1', name: 'Clean Minimal', cssStyle: { color: 'white', fontWeight: 'bold' } },
-    { id: 'p2', name: 'Bold Outline', cssStyle: { color: 'black', textShadow: '-1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff' } },
-    { id: 'p3', name: 'Neon Glow', cssStyle: { color: '#00d4ff', textShadow: '0 0 10px #00d4ff' } },
-    { id: 'p4', name: 'Typewriter', cssStyle: { fontFamily: 'monospace', borderRight: '2px solid white' } },
-    { id: 'p5', name: 'Gradient', cssStyle: { background: 'linear-gradient(to right, #00d4ff, #ff006e)', webkitBackgroundClip: 'text', color: 'transparent', fontWeight: '800' } },
-    { id: 'p6', name: 'Glitch', cssStyle: { color: 'white', textShadow: '2px 0 red, -2px 0 blue' } }
-];

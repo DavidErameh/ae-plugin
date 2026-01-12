@@ -12,7 +12,7 @@ app.get('/health', (req, res) => {
 
 app.post('/transcribe', async (req, res) => {
     try {
-        const { layerPath } = req.body;
+        const { layerPath, apiKey } = req.body;
         if (!layerPath) {
             return res.status(400).json({ error: 'layerPath is required' });
         }
@@ -21,7 +21,7 @@ app.post('/transcribe', async (req, res) => {
         const audioPath = await extractAudio(layerPath);
         
         // 2. Transcribe
-        const transcript = await transcribeAudio(audioPath);
+        const transcript = await transcribeAudio(audioPath, apiKey);
 
         // 3. Return Result
         res.json(transcript);

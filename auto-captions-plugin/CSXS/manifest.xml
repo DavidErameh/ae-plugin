@@ -1,14 +1,29 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<ExtensionManifest ExtensionBundleId="com.xai.autocaptions" Version="1.0" ExtensionBundleVersion="1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<ExtensionManifest ExtensionBundleId="com.yourcompany.autocaptions" Version="7.0"
+  ExtensionBundleVersion="1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <ExtensionList>
-    <Extension Id="com.xai.autocaptions.panel" Version="1.0"/>
+    <Extension Id="com.yourcompany.autocaptions.panel" Version="1.1" />
   </ExtensionList>
+  <ExecutionEnvironment>
+    <HostList>
+      <Host Name="AEFT" Version="[15.0,99.9]" />
+      <Host Name="PPRO" Version="[12.0,99.9]" />
+      <Host Name="PHXS" Version="[21.0,99.9]" />
+      <Host Name="IDSN" Version="[14.0,99.9]" />
+      <Host Name="AUDT" Version="[12.0,99.9]" />
+    </HostList>
+    <LocaleList>
+      <Locale Code="All" />
+    </LocaleList>
+    <RequiredRuntimeList>
+      <RequiredRuntime Name="CSXS" Version="9.0" />
+    </RequiredRuntimeList>
+  </ExecutionEnvironment>
   <DispatchInfoList>
-    <Extension Id="com.xai.autocaptions.panel">
+    <Extension Id="com.yourcompany.autocaptions.panel">
       <DispatchInfo>
         <Resources>
           <MainPath>./host/index.html</MainPath>
-          <ScriptPath>./jsx/main.jsx</ScriptPath>
+          <ScriptPath>./jsx/backend_v3.jsx</ScriptPath>
           <CEFCommandLine>
             <Parameter>--enable-nodejs</Parameter>
             <Parameter>--enable-speech-input</Parameter>
